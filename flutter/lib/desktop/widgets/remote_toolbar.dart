@@ -325,13 +325,13 @@ class ToolbarState {
 }
 
 class _ToolbarTheme {
-  static const Color blueColor = MyTheme.button;
+  static const Color blueColor = Color(0xFF303743);
   static const Color hoverBlueColor = MyTheme.accent;
-  static Color inactiveColor = Colors.grey[800]!;
-  static Color hoverInactiveColor = Colors.grey[850]!;
+  static const Color inactiveColor = MyTheme.panel;
+  static const Color hoverInactiveColor = Color(0xFF20252E);
 
-  static const Color redColor = Colors.redAccent;
-  static const Color hoverRedColor = Colors.red;
+  static const Color redColor = Color(0xFFA3261B);
+  static const Color hoverRedColor = Color(0xFFC23A2E);
   // kMinInteractiveDimension
   static const double height = 20.0;
   static const double dividerHeight = 12.0;
@@ -857,7 +857,7 @@ class _RemoteToolbarState extends State<RemoteToolbar> {
     }
     if (!isWeb) toolbarItems.add(_RecordMenu());
     toolbarItems.add(_CloseMenu(id: widget.id, ffi: widget.ffi));
-    final toolbarBorderRadius = BorderRadius.all(Radius.circular(4.0));
+    final toolbarBorderRadius = BorderRadius.all(Radius.circular(12.0));
     // innerAxis: how the toolbar icons themselves flow.
     // outerAxis: how the toolbar block and the handle stack against each other
     // (perpendicular to the dock edge, so the handle hangs off the interior face).
@@ -870,11 +870,7 @@ class _RemoteToolbarState extends State<RemoteToolbar> {
       elevation: _ToolbarTheme.elevation,
       shadowColor: MyTheme.color(context).shadow,
       borderRadius: toolbarBorderRadius,
-      color: Theme.of(context)
-          .menuBarTheme
-          .style
-          ?.backgroundColor
-          ?.resolve(MaterialState.values.toSet()),
+      color: MyTheme.panel,
       child: SingleChildScrollView(
         scrollDirection: innerAxis,
         child: Theme(
@@ -930,9 +926,8 @@ class _RemoteToolbarState extends State<RemoteToolbar> {
         padding: MaterialStatePropertyAll(EdgeInsets.zero),
         elevation: MaterialStatePropertyAll(0),
         shape: MaterialStatePropertyAll(BeveledRectangleBorder()),
-      ).copyWith(
-              backgroundColor:
-                  Theme.of(context).menuBarTheme.style?.backgroundColor)),
+        backgroundColor: MaterialStatePropertyAll(MyTheme.panel),
+      )),
     );
   }
 }
@@ -2078,7 +2073,7 @@ class _CustomScaleMenuControlsState
       child: SliderTheme(
         data: SliderTheme.of(context).copyWith(
           activeTrackColor: colorScheme.primary,
-          thumbColor: colorScheme.primary,
+          thumbColor: MyTheme.accent,
           overlayColor: colorScheme.primary.withOpacity(0.1),
           showValueIndicator: ShowValueIndicator.never,
           thumbShape: _RectValueThumbShape(
@@ -3014,7 +3009,13 @@ class _CloseMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _IconMenuButton(
-      assetName: 'assets/close.svg',
+      icon: SvgPicture.asset(
+        'assets/close.svg',
+        colorFilter:
+            const ColorFilter.mode(_ToolbarTheme.redColor, BlendMode.srcIn),
+        width: _ToolbarTheme.buttonSize,
+        height: _ToolbarTheme.buttonSize,
+      ),
       tooltip: 'Close',
       onPressed: () async {
         if (await showConnEndAuditDialogCloseCanceled(ffi: ffi)) {
@@ -3022,8 +3023,8 @@ class _CloseMenu extends StatelessWidget {
         }
         closeConnection(id: id);
       },
-      color: _ToolbarTheme.redColor,
-      hoverColor: _ToolbarTheme.hoverRedColor,
+      color: Colors.white,
+      hoverColor: Color(0xFFC0C5CC),
     );
   }
 }
@@ -3570,7 +3571,7 @@ class _DraggableShowHideState extends State<_DraggableShowHide> {
     const double iconSize = 20;
 
     buttonWrapper(VoidCallback? onPressed, Widget child,
-        {Color hoverColor = _ToolbarTheme.blueColor}) {
+        {Color hoverColor = MyTheme.accent}) {
       final bgColor = buttonStyle.backgroundColor?.resolve({});
       return TextButton(
         onPressed: onPressed,
@@ -3725,7 +3726,7 @@ class EdgeThicknessControl extends StatelessWidget {
     final slider = SliderTheme(
       data: SliderTheme.of(context).copyWith(
         activeTrackColor: colorScheme.primary,
-        thumbColor: colorScheme.primary,
+        thumbColor: MyTheme.accent,
         overlayColor: colorScheme.primary.withOpacity(0.1),
         showValueIndicator: ShowValueIndicator.never,
         thumbShape: _RectValueThumbShape(
@@ -3794,7 +3795,7 @@ class _MinimizedMonitorSwitchButton extends StatelessWidget {
             padding: MaterialStateProperty.all(EdgeInsets.zero),
             backgroundColor: MaterialStateProperty.resolveWith((states) {
               if (states.contains(MaterialState.hovered)) {
-                return _ToolbarTheme.blueColor.withOpacity(0.15);
+                return MyTheme.accent.withOpacity(0.15);
               }
               return null;
             }),
@@ -3805,7 +3806,7 @@ class _MinimizedMonitorSwitchButton extends StatelessWidget {
               SvgPicture.asset(
                 'assets/display_switcher.svg',
                 colorFilter:
-                    ColorFilter.mode(_ToolbarTheme.blueColor, BlendMode.srcIn),
+                    ColorFilter.mode(MyTheme.accent, BlendMode.srcIn),
                 width: iconSize,
                 height: iconSize,
               ),

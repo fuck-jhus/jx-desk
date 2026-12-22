@@ -56,7 +56,7 @@ class _ButtonState extends State<Button> {
                       ? MyTheme.accent
                       : (widget.isOutline
                           ? Colors.transparent
-                          : MyTheme.button),
+                          : Theme.of(context).colorScheme.primary),
                   border: Border.all(
                     color: pressed.value
                         ? MyTheme.accent
@@ -64,9 +64,9 @@ class _ButtonState extends State<Button> {
                             ? MyTheme.hoverBorder
                             : (widget.isOutline
                                 ? widget.borderColor ?? MyTheme.border
-                                : MyTheme.button),
+                                : Theme.of(context).colorScheme.primary),
                   ),
-                  borderRadius: BorderRadius.circular(widget.radius ?? 5),
+                  borderRadius: BorderRadius.circular(widget.radius ?? 999),
                 ),
                 child: Text(
                   translate(
@@ -77,7 +77,7 @@ class _ButtonState extends State<Button> {
                       color: widget.isOutline
                           ? widget.textColor ??
                               Theme.of(context).textTheme.titleLarge?.color
-                          : Colors.white),
+                          : Theme.of(context).colorScheme.onPrimary),
                 ).marginSymmetric(horizontal: 12),
               )),
         ));
@@ -133,7 +133,7 @@ class _FixedWidthButtonState extends State<FixedWidthButton> {
             decoration: BoxDecoration(
               color: pressed.value
                   ? MyTheme.accent
-                  : (widget.isOutline ? Colors.transparent : MyTheme.button),
+                  : (widget.isOutline ? Colors.transparent : Theme.of(context).colorScheme.primary),
               border: Border.all(
                 color: pressed.value
                     ? MyTheme.accent
@@ -141,9 +141,9 @@ class _FixedWidthButtonState extends State<FixedWidthButton> {
                         ? MyTheme.hoverBorder
                         : (widget.isOutline
                             ? widget.borderColor ?? MyTheme.border
-                            : MyTheme.button),
+                            : Theme.of(context).colorScheme.primary),
               ),
-              borderRadius: BorderRadius.circular(widget.radius ?? 5),
+              borderRadius: BorderRadius.circular(widget.radius ?? 999),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -160,7 +160,7 @@ class _FixedWidthButtonState extends State<FixedWidthButton> {
                         color: widget.isOutline
                             ? widget.textColor ??
                                 Theme.of(context).textTheme.titleLarge?.color
-                            : Colors.white),
+                            : Theme.of(context).colorScheme.onPrimary),
                   ).marginSymmetric(horizontal: 12),
                 ),
               ],

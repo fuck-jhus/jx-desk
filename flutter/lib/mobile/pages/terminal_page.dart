@@ -702,7 +702,7 @@ class _TerminalPageState extends State<TerminalPage>
   }
 
   /// Build a modifier toggle button (Ctrl/Alt) with one-shot behavior.
-  /// When [isLocked] is true, the button highlights in blue and the next
+  /// When [isLocked] is true, the button is highlighted and the next
   /// single-character input is mapped to its modified equivalent.
   Widget _buildModifierToggleButton({
     required String text,
@@ -722,7 +722,7 @@ class _TerminalPageState extends State<TerminalPage>
           padding: EdgeInsets.zero,
           textStyle: const TextStyle(fontSize: 12),
           backgroundColor: isLocked
-              ? Colors.blue
+              ? MyTheme.accent
               : Theme.of(context).colorScheme.surfaceContainerHighest,
           foregroundColor: isLocked
               ? Colors.white

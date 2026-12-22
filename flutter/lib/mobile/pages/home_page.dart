@@ -87,7 +87,7 @@ class HomePageState extends State<HomePage> {
                 .toList(),
             currentIndex: _selectedIndex,
             type: BottomNavigationBarType.fixed,
-            selectedItemColor: MyTheme.accent, //
+            selectedItemColor: Theme.of(context).colorScheme.primary,
             unselectedItemColor: MyTheme.darkGray,
             onTap: (index) => setState(() {
               // close chat overlay when go chat page
@@ -150,7 +150,15 @@ class HomePageState extends State<HomePage> {
         ],
       );
     }
-    return Text(bind.mainGetAppNameSync());
+    final name = bind.mainGetAppNameSync();
+    return Image.asset(
+      Theme.of(context).brightness == Brightness.dark
+          ? 'assets/logo_dark.png'
+          : 'assets/logo_light.png',
+      height: 28,
+      semanticLabel: name,
+      errorBuilder: (_, __, ___) => Text(name),
+    );
   }
 }
 

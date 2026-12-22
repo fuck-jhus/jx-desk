@@ -138,7 +138,11 @@ class _PeerTabPageState extends State<PeerTabPage>
   Widget _createSwitchBar(BuildContext context) {
     final model = Provider.of<PeerTabModel>(context);
     var counter = -1;
-    return ReorderableListView(
+    return LayoutBuilder(builder: (context, constraints) {
+      final showText = stateGlobal.isPortrait.isFalse &&
+          constraints.maxWidth >=
+              model.visibleEnabledOrderedIndexs.length * 120;
+      return ReorderableListView(
         buildDefaultDragHandles: false,
         onReorder: model.reorder,
         scrollDirection: Axis.horizontal,
@@ -170,8 +174,17 @@ class _PeerTabPageState extends State<PeerTabPage>
                         decoration: (hover.value
                             ? (selected ? decoBorder : deco)
                             : (selected ? decoBorder : null)),
-                        child: Icon(model.tabIcon(t), color: color)
-                            .paddingSymmetric(horizontal: 4),
+                        child: showText
+                            ? Center(
+                                child: Text(model.tabTooltip(t),
+                                    style: TextStyle(
+                                        color: color,
+                                        fontWeight: selected
+                                            ? FontWeight.w600
+                                            : null))).paddingSymmetric(
+                                horizontal: 6)
+                            : Icon(model.tabIcon(t), color: color)
+                                .paddingSymmetric(horizontal: 4),
                       ).paddingSymmetric(horizontal: 4),
                       onTap: isOptionFixed(kOptionPeerTabIndex)
                           ? null
@@ -184,6 +197,7 @@ class _PeerTabPageState extends State<PeerTabPage>
                     ),
                   )));
         }).toList());
+    });
   }
 
   Widget _createPeersView() {

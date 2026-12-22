@@ -1,7 +1,9 @@
 import 'package:bot_toast/bot_toast.dart';
+import 'package:flex_color_picker/flex_color_picker.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_hbb/common/widgets/brand.dart';
 import 'package:flutter_hbb/common/widgets/dialog.dart';
 import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/models/peer_tab_model.dart';
@@ -49,7 +51,7 @@ class _PeerCardState extends State<_PeerCard>
     with AutomaticKeepAliveClientMixin {
   var _menuPos = RelativeRect.fill;
   final double _cardRadius = 16;
-  final double _tileRadius = 5;
+  final double _tileRadius = 8;
   final double _borderWidth = 2;
 
   @override
@@ -146,30 +148,34 @@ class _PeerCardState extends State<_PeerCard>
     return Row(
       mainAxisSize: MainAxisSize.max,
       children: [
-        Container(
-            decoration: BoxDecoration(
-              color: str2color('${peer.id}${peer.platform}', 0x7f),
-              borderRadius: isPortrait
-                  ? BorderRadius.circular(_tileRadius)
-                  : BorderRadius.only(
-                      topLeft: Radius.circular(_tileRadius),
-                      bottomLeft: Radius.circular(_tileRadius),
-                    ),
-            ),
-            alignment: Alignment.center,
-            width: isPortrait ? 50 : 42,
-            height: isPortrait ? 50 : null,
-            child: Stack(
-              children: [
-                getPlatformImage(peer.platform, size: isPortrait ? 38 : 30)
-                    .paddingAll(6),
-                if (_shouldBuildPasswordIcon(peer))
-                  Positioned(
-                    top: 1,
-                    left: 1,
-                    child: Icon(Icons.key, size: 6, color: Colors.white),
+        ClipRRect(
+            borderRadius: isPortrait
+                ? BorderRadius.circular(_tileRadius)
+                : BorderRadius.only(
+                    topLeft: Radius.circular(_tileRadius),
+                    bottomLeft: Radius.circular(_tileRadius),
                   ),
-              ],
+            child: SizedBox(
+              width: isPortrait ? 64 : 42,
+              height: isPortrait ? 50 : null,
+              child: _buildBackdrop(
+                  peer,
+                  (foreground) => Center(
+                        child: Stack(
+                          children: [
+                            _buildPlatformIcon(
+                                    peer, isPortrait ? 30 : 26, foreground)
+                                .paddingAll(6),
+                            if (_shouldBuildPasswordIcon(peer))
+                              Positioned(
+                                top: 1,
+                                left: 1,
+                                child: Icon(Icons.key,
+                                    size: 6, color: foreground),
+                              ),
+                          ],
+                        ),
+                      )),
             )),
         Expanded(
           child: Container(
@@ -288,6 +294,9 @@ class _PeerCardState extends State<_PeerCard>
     final name = hideUsernameOnCard == true
         ? peer.hostname
         : '${peer.username}${peer.username.isNotEmpty && peer.hostname.isNotEmpty ? '@' : ''}${peer.hostname}';
+    final detailStyle = TextStyle(
+        fontSize: 11,
+        color: Theme.of(context).textTheme.titleLarge?.color?.withOpacity(0.6));
     final child = Card(
       color: Colors.transparent,
       elevation: 0,
@@ -299,86 +308,90 @@ class _PeerCardState extends State<_PeerCard>
         () => Container(
           foregroundDecoration: deco.value,
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(_cardRadius - _borderWidth),
+            borderRadius: BorderRadius.circular(_cardRadius),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Expanded(
-                  child: Container(
-                    color: str2color('${peer.id}${peer.platform}', 0x7f),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(6),
-                                child:
-                                    getPlatformImage(peer.platform, size: 60),
+                  child: _buildBackdrop(
+                    peer,
+                    (foreground) => Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _buildPlatformIcon(peer, 40, foreground),
+                          if (_showNote(peer))
+                            Tooltip(
+                              message: peer.note,
+                              waitDuration: const Duration(seconds: 1),
+                              child: Text(
+                                peer.note,
+                                style: TextStyle(
+                                    color: foreground.withOpacity(0.7),
+                                    fontSize: 10),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Tooltip(
-                                      message: name,
-                                      waitDuration: const Duration(seconds: 1),
-                                      child: Text(
-                                        name,
-                                        style: const TextStyle(
-                                            color: Colors.white70,
-                                            fontSize: 12),
-                                        textAlign: TextAlign.center,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              if (_showNote(peer))
-                                Row(
-                                  children: [
-                                    Expanded(
-                                        child: Tooltip(
-                                      message: peer.note,
-                                      waitDuration: const Duration(seconds: 1),
-                                      child: Text(
-                                        peer.note,
-                                        style: const TextStyle(
-                                            color: Colors.white38,
-                                            fontSize: 10),
-                                        textAlign: TextAlign.center,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ))
-                                  ],
-                                ),
-                            ],
-                          ).paddingOnly(top: 4.0, left: 4.0, right: 4.0),
-                        ),
-                      ],
+                            ).marginOnly(top: 4, left: 8, right: 8),
+                        ],
+                      ),
                     ),
                   ),
                 ),
                 Container(
                   color: Theme.of(context).colorScheme.background,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  padding: const EdgeInsets.fromLTRB(12, 8, 10, 8),
+                  child: Column(
                     children: [
-                      Expanded(
-                          child: Row(children: [
-                        getOnline(8, peer.online),
+                      Row(children: [
                         Expanded(
                             child: Text(
                           peer.alias.isEmpty ? formatID(peer.id) : peer.alias,
                           overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.titleSmall,
+                          style: Theme.of(context)
+                              .textTheme
+                              .titleSmall
+                              ?.copyWith(fontWeight: FontWeight.w600),
                         )),
-                      ]).paddingSymmetric(vertical: 8)),
-                      checkBoxOrActionMoreLandscape(peer, isTile: false),
+                        getOnline(4, peer.online),
+                        Text(
+                          translate(peer.online ? 'Online' : 'Offline'),
+                          style: detailStyle,
+                        ),
+                      ]),
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                if (peer.alias.isNotEmpty)
+                                  Text(formatID(peer.id),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: detailStyle),
+                                Tooltip(
+                                  message: name,
+                                  waitDuration: const Duration(seconds: 1),
+                                  child: Text(name,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: detailStyle),
+                                ),
+                              ],
+                            ),
+                          ),
+                          checkBoxOrActionMoreLandscape(peer, isTile: false),
+                          if (!Provider.of<PeerTabModel>(context)
+                              .multiSelectionMode)
+                            _buildConnectButton(context, peer)
+                                .marginOnly(left: 4),
+                        ],
+                      ),
                     ],
-                  ).paddingSymmetric(horizontal: 12.0),
+                  ),
                 )
               ],
             ),
@@ -400,7 +413,9 @@ class _PeerCardState extends State<_PeerCard>
           Positioned(
             top: 4,
             left: 12,
-            child: Icon(Icons.key, size: 12, color: Colors.white),
+            child: Obx(() => Icon(Icons.key,
+                size: 12,
+                color: PeerBackdrop.foregroundOf(peerCardColor(peer.id)))),
           ),
         if (colors.isNotEmpty)
           Positioned(
@@ -411,6 +426,39 @@ class _PeerCardState extends State<_PeerCard>
             ),
           )
       ]),
+    );
+  }
+
+  Widget _buildBackdrop(Peer peer, Widget Function(Color foreground) builder) {
+    return Obx(() {
+      final color = peerCardColor(peer.id);
+      return PeerBackdrop(
+          seed: '${peer.id}${peer.platform}',
+          color: color,
+          child: builder(PeerBackdrop.foregroundOf(color)));
+    });
+  }
+
+  Widget _buildPlatformIcon(Peer peer, double size, Color foreground) =>
+      ColorFiltered(
+          colorFilter: ColorFilter.mode(foreground, BlendMode.srcIn),
+          child: getPlatformImage(peer.platform, size: size));
+
+  Widget _buildConnectButton(BuildContext context, Peer peer) {
+    return SizedBox(
+      height: 30,
+      child: ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          elevation: 0,
+          backgroundColor: MyTheme.color(context).highlight,
+          foregroundColor: Theme.of(context).colorScheme.primary,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          textStyle: const TextStyle(
+              fontFamily: 'Geist', fontSize: 12, fontWeight: FontWeight.w600),
+        ),
+        onPressed: () => widget.connect(context, peer.id),
+        child: Text(translate('Connect')),
+      ),
     );
   }
 
@@ -898,6 +946,19 @@ abstract class BasePeerCard extends StatelessWidget {
   }
 
   @protected
+  MenuEntryBase<String> _changeColorAction(String id) {
+    return MenuEntryButton<String>(
+      childBuilder: (TextStyle? style) => Text(
+        translate('Change Color'),
+        style: style,
+      ),
+      proc: () => peerCardColorDialog(id),
+      padding: menuPadding,
+      dismissOnClicked: true,
+    );
+  }
+
+  @protected
   MenuEntryBase<String> _removeAction(String id) {
     return MenuEntryButton<String>(
       childBuilder: (TextStyle? style) => Row(
@@ -1086,6 +1147,7 @@ class RecentPeerCard extends BasePeerCard {
 
     final menuItems = await _buildConnectionMenuItems(context);
     menuItems.add(MenuEntryDivider());
+    menuItems.add(_changeColorAction(peer.id));
     if (isWindows) {
       menuItems.add(_createShortCutAction(peer.id));
     }
@@ -1129,6 +1191,7 @@ class FavoritePeerCard extends BasePeerCard {
       BuildContext context) async {
     final menuItems = await _buildConnectionMenuItems(context);
     menuItems.add(MenuEntryDivider());
+    menuItems.add(_changeColorAction(peer.id));
     if (isWindows) {
       menuItems.add(_createShortCutAction(peer.id));
     }
@@ -1172,6 +1235,7 @@ class DiscoveredPeerCard extends BasePeerCard {
     final menuItems = await _buildConnectionMenuItems(context);
     menuItems.add(MenuEntryDivider());
     menuItems.add(_wolAction(peer.id));
+    menuItems.add(_changeColorAction(peer.id));
     if (isWindows) {
       menuItems.add(_createShortCutAction(peer.id));
     }
@@ -1209,6 +1273,7 @@ class AddressBookPeerCard extends BasePeerCard {
       BuildContext context) async {
     final menuItems = await _buildConnectionMenuItems(context);
     menuItems.add(MenuEntryDivider());
+    menuItems.add(_changeColorAction(peer.id));
     if (isWindows) {
       menuItems.add(_createShortCutAction(peer.id));
     }
@@ -1345,9 +1410,8 @@ class MyGroupPeerCard extends BasePeerCard {
   Future<List<MenuEntryBase<String>>> _buildMenuItems(
       BuildContext context) async {
     final menuItems = await _buildConnectionMenuItems(context);
-    if (isWindows || gFFI.userModel.userName.isNotEmpty) {
-      menuItems.add(MenuEntryDivider());
-    }
+    menuItems.add(MenuEntryDivider());
+    menuItems.add(_changeColorAction(peer.id));
     if (isWindows) {
       menuItems.add(_createShortCutAction(peer.id));
     }
@@ -1365,6 +1429,151 @@ class MyGroupPeerCard extends BasePeerCard {
   @protected
   @override
   void _update() => gFFI.groupModel.pull();
+}
+
+final _peerCardColorRevision = 0.obs;
+
+/// The color the user picked for a peer's card, null for the default gray.
+/// It is kept on this device only.
+Color? peerCardColor(String id) {
+  _peerCardColorRevision.value;
+  final value = int.tryParse(
+      bind.getLocalFlutterOption(k: '$kOptionPeerCardColorPrefix$id'),
+      radix: 16);
+  return value == null ? null : Color(0xFF000000 | value);
+}
+
+String _peerCardColorCode(Color color) =>
+    (color.value & 0xFFFFFF).toRadixString(16).padLeft(6, '0');
+
+Future<void> setPeerCardColor(String id, Color? color) async {
+  await bind.setLocalFlutterOption(
+      k: '$kOptionPeerCardColorPrefix$id',
+      v: color == null ? '' : _peerCardColorCode(color));
+  _peerCardColorRevision.value++;
+}
+
+const _peerCardColorChoices = [
+  Color(0xFFA3261B),
+  Color(0xFFC2570C),
+  Color(0xFFB7860B),
+  Color(0xFF3F7D3A),
+  Color(0xFF0F766E),
+  Color(0xFF1D6FA5),
+  Color(0xFF3548A8),
+  Color(0xFF6D3FA0),
+  Color(0xFFA83279),
+];
+
+void peerCardColorDialog(String id) {
+  gFFI.dialogManager.show((setState, close, context) {
+    final current = peerCardColor(id);
+    final isCustom =
+        current != null && !_peerCardColorChoices.contains(current);
+
+    Widget swatch(
+        {required String label,
+        required bool selected,
+        required VoidCallback onTap,
+        Color? color,
+        IconData? icon}) {
+      final foreground = color == null
+          ? Theme.of(context).colorScheme.primary
+          : PeerBackdrop.foregroundOf(color);
+      return Semantics(
+        button: true,
+        selected: selected,
+        label: label,
+        child: Tooltip(
+          message: label,
+          excludeFromSemantics: true,
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: onTap,
+            child: Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: color ?? MyTheme.color(context).highlight,
+                shape: BoxShape.circle,
+                border: selected
+                    ? Border.all(
+                        color: Theme.of(context).colorScheme.primary, width: 3)
+                    : null,
+              ),
+              child: selected || icon != null
+                  ? Icon(selected ? Icons.check : icon,
+                      size: 20, color: foreground)
+                  : null,
+            ),
+          ),
+        ),
+      );
+    }
+
+    pick(Color? color) async {
+      await setPeerCardColor(id, color);
+      close();
+    }
+
+    pickCustom() async {
+      // This dialog sits above every route, so it would cover the picker.
+      close();
+      final oldColor = current ?? MyTheme.accent;
+      final newColor = await showColorPickerDialog(
+        context,
+        oldColor,
+        pickersEnabled: {
+          ColorPickerType.accent: false,
+          ColorPickerType.wheel: true,
+        },
+        pickerTypeLabels: {
+          ColorPickerType.primary: translate("Primary Color"),
+          ColorPickerType.wheel: translate("HSV Color"),
+        },
+        actionButtons: ColorPickerActionButtons(
+            dialogOkButtonLabel: translate("OK"),
+            dialogCancelButtonLabel: translate("Cancel")),
+        showColorCode: true,
+      );
+      if (newColor != oldColor) await setPeerCardColor(id, newColor);
+    }
+
+    return CustomAlertDialog(
+      title: Text(translate('Change Color')),
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 324),
+        child: Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: [
+            swatch(
+                label: translate('Default'),
+                selected: current == null,
+                icon: Icons.format_color_reset_outlined,
+                onTap: () => pick(null)),
+            for (final color in _peerCardColorChoices)
+              swatch(
+                  label:
+                      '#${_peerCardColorCode(color).toUpperCase()}',
+                  selected: current == color,
+                  color: color,
+                  onTap: () => pick(color)),
+            swatch(
+                label: translate('HSV Color'),
+                selected: isCustom,
+                color: isCustom ? current : null,
+                icon: Icons.colorize,
+                onTap: pickCustom),
+          ],
+        ),
+      ),
+      actions: [
+        dialogButton("Cancel", onPressed: close, isOutline: true),
+      ],
+      onCancel: close,
+    );
+  });
 }
 
 void _rdpDialog(String id) async {
@@ -1490,8 +1699,19 @@ Widget getOnline(double rightPadding, bool online) {
       waitDuration: const Duration(seconds: 1),
       child: Padding(
           padding: EdgeInsets.fromLTRB(0, 4, rightPadding, 4),
-          child: CircleAvatar(
-              radius: 3, backgroundColor: online ? Colors.green : kColorWarn)));
+          child: Builder(builder: (context) {
+            final color = Theme.of(context).colorScheme.primary;
+            return Container(
+              width: 7,
+              height: 7,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: online ? color : null,
+                border: Border.all(
+                    color: online ? color : MyTheme.accent, width: 1.5),
+              ),
+            );
+          })));
 }
 
 Widget build_more(BuildContext context,
