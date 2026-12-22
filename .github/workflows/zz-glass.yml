@@ -20,7 +20,8 @@ jobs:
         run: |
           xcodebuild -version; xcrun simctl list runtimes
           mkdir -p target/aarch64-apple-ios/release
-          xcrun -sdk iphonesimulator clang -arch arm64 -arch x86_64 -mios-simulator-version-min=15.0 -c ci_glass/stub.c -o stub.o
+          python3 ci_glass/stubs.py flutter/ios/Runner/bridge_generated.h > ci_glass/stub.c
+          xcrun -sdk iphonesimulator clang -fno-builtin -arch arm64 -arch x86_64 -mios-simulator-version-min=15.0 -c ci_glass/stub.c -o stub.o
           xcrun libtool -static -o target/aarch64-apple-ios/release/liblibrustdesk.a stub.o
       - name: Build
         working-directory: flutter
