@@ -99,7 +99,7 @@ Future<void> scroll(double d) async {
   print('GLASS scroll ${p?.maxScrollExtent}');
   if (p != null) p!.jumpTo(d < 0 ? p!.maxScrollExtent : d);
 }
-Future<void> step(String n) async { await wait(1500); print('GLASS shot $n'); await wait(4500); }
+Future<void> step(String n) async { await wait(1500); print('GLASS shot $n'); await wait(16000); }
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();

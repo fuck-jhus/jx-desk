@@ -42,7 +42,7 @@ jobs:
           xcrun simctl spawn $DEV log stream --style compact --predicate 'process == "Runner"' > shots/device.log &
           sleep 3
           SIMCTL_CHILD_OS_ACTIVITY_DT_MODE=YES xcrun simctl launch --console-pty $DEV $ID > shots/app.log 2>&1 &
-          for i in $(seq 40); do
+          for i in $(seq 60); do
             xcrun simctl io $DEV screenshot shots/t$(printf %02d $i).png >/dev/null 2>&1
             grep -q "GLASS done" shots/app.log shots/device.log && break
             sleep 2
@@ -52,6 +52,7 @@ jobs:
           echo "--- device"; grep -aiE "error|exception|fatal|flutter" shots/device.log | head -60 | cut -c1-300
           ls ~/Library/Logs/DiagnosticReports | tail
           last=""
+          ls -lT shots/*.png
           for f in shots/t*.png; do
             sips -Z 1100 -s format jpeg -s formatOptions 55 $f --out s.jpg >/dev/null
             h=$(md5 -q s.jpg); [ "$h" = "$last" ] && continue; last=$h
