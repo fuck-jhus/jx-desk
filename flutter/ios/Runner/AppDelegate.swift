@@ -24,6 +24,8 @@ import AVFoundation
   func sceneWillConnect(window: UIWindow?, launchURL: URL?) {
     self.window = window
     GeneratedPluginRegistrant.register(with: self)
+    registrar(forPlugin: "LiquidGlass")?.register(
+      LiquidGlassFactory(), withId: LiquidGlassFactory.viewType)
     var launchOptions: [UIApplication.LaunchOptionsKey: Any] = [:]
     if let launchURL = launchURL {
       launchOptions[.url] = launchURL

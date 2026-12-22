@@ -7,6 +7,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/desktop/widgets/menu_button.dart';
+import 'package:flutter_hbb/mobile/widgets/liquid_glass.dart';
 
 // Examples can assume:
 // enum Commands { heroAndScholar, hurricaneCame }
@@ -18,6 +19,7 @@ import 'package:flutter_hbb/desktop/widgets/menu_button.dart';
 
 // const Duration _kMenuDuration = Duration(milliseconds: 300);
 const Duration _kMenuDuration = Duration(milliseconds: 0);
+const double _kGlassMenuRadius = 28;
 const double _kMenuCloseIntervalEnd = 2.0 / 3.0;
 const double _kMenuHorizontalPadding = 16.0;
 const double _kMenuDividerHeight = 16.0;
@@ -657,6 +659,18 @@ class _PopupMenu<T> extends StatelessWidget {
     return AnimatedBuilder(
       animation: route.animation!,
       builder: (BuildContext context, Widget? child) {
+        if (route.liquidGlass) {
+          return Padding(
+            padding: const EdgeInsets.all(8),
+            child: LiquidGlass(
+                radius: _kGlassMenuRadius,
+                child: Material(
+                    type: MaterialType.transparency,
+                    borderRadius: BorderRadius.circular(_kGlassMenuRadius),
+                    clipBehavior: Clip.antiAlias,
+                    child: child)),
+          );
+        }
         return FadeTransition(
           opacity: opacity.animate(route.animation!),
           child: Material(
@@ -900,6 +914,7 @@ class _PopupMenuRoute<T> extends PopupRoute<T> {
     this.color,
     required this.capturedThemes,
     this.constraints,
+    this.liquidGlass = false,
   }) : itemSizes = List<Size?>.filled(items.length, null);
 
   final RelativeRect position;
@@ -914,6 +929,7 @@ class _PopupMenuRoute<T> extends PopupRoute<T> {
   final Color? color;
   final CapturedThemes capturedThemes;
   final BoxConstraints? constraints;
+  final bool liquidGlass;
 
   @override
   Animation<double> createAnimation() {
@@ -1152,6 +1168,7 @@ Future<T?> showMenu<T>({
   Color? color,
   bool useRootNavigator = false,
   BoxConstraints? constraints,
+  bool liquidGlass = false,
 }) {
   assert(items.isNotEmpty);
   assert(debugCheckHasMaterialLocalizations(context));
@@ -1183,6 +1200,7 @@ Future<T?> showMenu<T>({
     capturedThemes:
         InheritedTheme.capture(from: context, to: navigator.context),
     constraints: constraints,
+    liquidGlass: liquidGlass,
   ));
 }
 

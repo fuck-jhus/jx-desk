@@ -16,6 +16,7 @@ import '../../common/widgets/autocomplete.dart';
 import '../../consts.dart';
 import '../../models/model.dart';
 import '../../models/platform_model.dart';
+import '../widgets/liquid_glass.dart';
 import 'home_page.dart';
 
 /// Connection page for connecting to a remote peer.
@@ -334,14 +335,12 @@ class _ConnectionPageState extends State<ConnectionPage> {
                         },
                         icon: Icon(Icons.clear, color: MyTheme.darkGray)),
                   )),
-              SizedBox(
-                height: 50,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(elevation: 0),
-                  onPressed: onConnect,
-                  child: Text(translate('Connect')),
-                ),
-              ).marginOnly(right: 8),
+              (supportsLiquidGlass
+                      ? LiquidGlass(
+                          tint: Theme.of(context).colorScheme.primary,
+                          child: _buildConnectButton(Colors.transparent))
+                      : _buildConnectButton(null))
+                  .marginOnly(right: 8),
             ],
           ),
         ),
@@ -357,6 +356,16 @@ class _ConnectionPageState extends State<ConnectionPage> {
         alignment: Alignment.topCenter,
         child: Container(constraints: kMobilePageConstraints, child: child));
   }
+
+  Widget _buildConnectButton(Color? background) => SizedBox(
+        height: 50,
+        child: ElevatedButton(
+          style: ElevatedButton.styleFrom(
+              elevation: 0, backgroundColor: background),
+          onPressed: onConnect,
+          child: Text(translate('Connect')),
+        ),
+      );
 
   @override
   void dispose() {

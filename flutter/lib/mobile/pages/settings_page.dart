@@ -20,6 +20,7 @@ import '../../models/platform_model.dart';
 import '../widgets/deploy_dialog.dart';
 import '../../models/shortcut_model.dart';
 import '../widgets/dialog.dart';
+import '../widgets/liquid_glass.dart';
 import 'home_page.dart';
 import 'mobile_keyboard_shortcuts_page.dart';
 import 'scan_page.dart';
@@ -734,6 +735,11 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
     final hideSecuritySettings =
         bind.mainGetBuildinOption(key: kOptionHideSecuritySetting) == 'Y';
     final settings = SettingsList(
+      // Keeps the last tile clear of the floating glass bar.
+      contentPadding: supportsLiquidGlass
+          ? EdgeInsets.only(
+              top: 20, bottom: 20 + MediaQuery.of(context).padding.bottom)
+          : null,
       sections: [
         customClientSection,
         if (!bind.isDisableAccount())
