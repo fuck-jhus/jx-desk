@@ -38,14 +38,22 @@ jobs:
           echo "$DEV $ID"; xcrun simctl boot $DEV; xcrun simctl bootstatus $DEV -b
           xcrun simctl install $DEV "$APP"
           mkdir shots
-          xcrun simctl spawn $DEV log stream --style compact --predicate 'process == "Runner" OR process == "RustDesk"' > shots/device.log &
-          xcrun simctl launch --console-pty $DEV $ID > shots/app.log 2>&1 &
-          (tail -n +1 -F shots/app.log | while read -r l; do case "$l" in *"GLASS shot"*) n=$(echo "$l" | sed 's/.*GLASS shot //' | tr -dc 'a-z_'); sleep 1; xcrun simctl io $DEV screenshot shots/$n.png;; esac; done) &
-          for i in $(seq 90); do sleep 2; grep -q "GLASS done" shots/app.log && break; done
-          xcrun simctl io $DEV screenshot shots/end.png
-          kill $(jobs -p) || true
-          grep GLASS shots/app.log; tail -40 shots/app.log
-          tail -c 200000 shots/device.log > shots/d.log; rm shots/device.log
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        if: always()
-        with: {name: shots, path: shots}
+          set +e
+          xcrun simctl spawn $DEV log stream --style compact --predicate 'process == "Runner"' > shots/device.log &
+          sleep 3
+          SIMCTL_CHILD_OS_ACTIVITY_DT_MODE=YES xcrun simctl launch --console-pty $DEV $ID > shots/app.log 2>&1 &
+          for i in $(seq 40); do
+            xcrun simctl io $DEV screenshot shots/t$(printf %02d $i).png >/dev/null 2>&1
+            grep -q "GLASS done" shots/app.log shots/device.log && break
+            sleep 2
+          done
+          grep -ah GLASS shots/app.log shots/device.log | head -60
+          echo "--- app"; tail -40 shots/app.log | cut -c1-300
+          echo "--- device"; grep -aiE "error|exception|fatal|flutter" shots/device.log | head -60 | cut -c1-300
+          ls ~/Library/Logs/DiagnosticReports | tail
+          last=""
+          for f in shots/t*.png; do
+            sips -Z 1100 -s format jpeg -s formatOptions 55 $f --out s.jpg >/dev/null
+            h=$(md5 -q s.jpg); [ "$h" = "$last" ] && continue; last=$h
+            echo "IMG $(basename $f) $(base64 -i s.jpg | tr -d '\n')"
+          done
