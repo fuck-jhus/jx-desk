@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 /// Network globe used as the JX Desk motif.
@@ -56,12 +57,14 @@ class _GlobePainter extends CustomPainter {
   bool shouldRepaint(_GlobePainter oldDelegate) => oldDelegate.color != color;
 }
 
-/// Gray landscape behind a peer's platform icon. The shades depend on [seed].
+/// Landscape behind a peer's platform icon. It is gray, with shades that depend
+/// on [seed], unless the user picked a [color].
 class PeerBackdrop extends StatelessWidget {
-  const PeerBackdrop({Key? key, required this.seed, this.child})
+  const PeerBackdrop({Key? key, required this.seed, this.color, this.child})
       : super(key: key);
 
   final String seed;
+  final Color? color;
   final Widget? child;
 
   static const _shades = [
@@ -71,11 +74,23 @@ class PeerBackdrop extends StatelessWidget {
     [Color(0xFF20252E), Color(0xFF303743), Color(0xFF6B737D)],
   ];
 
+  static Color foregroundOf(Color? color) =>
+      color != null && color.computeLuminance() > 0.4
+          ? const Color(0xFF0B0C0E)
+          : Colors.white;
+
+  List<Color> _shadesOf(Color? color) => color == null
+      ? _shades[
+          seed.codeUnits.fold(0, (sum, unit) => sum + unit) % _shades.length]
+      : [
+          color,
+          Color.lerp(color, Colors.black, 0.18)!,
+          Color.lerp(color, Colors.black, 0.36)!,
+        ];
+
   @override
-  Widget build(BuildContext context) => CustomPaint(
-      painter: _BackdropPainter(_shades[
-          seed.codeUnits.fold(0, (sum, unit) => sum + unit) % _shades.length]),
-      child: child);
+  Widget build(BuildContext context) =>
+      CustomPaint(painter: _BackdropPainter(_shadesOf(color)), child: child);
 }
 
 class _BackdropPainter extends CustomPainter {
@@ -108,5 +123,5 @@ class _BackdropPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_BackdropPainter oldDelegate) =>
-      oldDelegate.shades != shades;
+      !listEquals(oldDelegate.shades, shades);
 }

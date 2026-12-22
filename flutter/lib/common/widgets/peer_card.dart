@@ -1,4 +1,5 @@
 import 'package:bot_toast/bot_toast.dart';
+import 'package:flex_color_picker/flex_color_picker.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -157,24 +158,24 @@ class _PeerCardState extends State<_PeerCard>
             child: SizedBox(
               width: isPortrait ? 64 : 42,
               height: isPortrait ? 50 : null,
-              child: PeerBackdrop(
-                  seed: '${peer.id}${peer.platform}',
-                  child: Center(
-                    child: Stack(
-                      children: [
-                        getPlatformImage(peer.platform,
-                                size: isPortrait ? 30 : 26)
-                            .paddingAll(6),
-                        if (_shouldBuildPasswordIcon(peer))
-                          Positioned(
-                            top: 1,
-                            left: 1,
-                            child:
-                                Icon(Icons.key, size: 6, color: Colors.white),
-                          ),
-                      ],
-                    ),
-                  )),
+              child: _buildBackdrop(
+                  peer,
+                  (foreground) => Center(
+                        child: Stack(
+                          children: [
+                            _buildPlatformIcon(
+                                    peer, isPortrait ? 30 : 26, foreground)
+                                .paddingAll(6),
+                            if (_shouldBuildPasswordIcon(peer))
+                              Positioned(
+                                top: 1,
+                                left: 1,
+                                child: Icon(Icons.key,
+                                    size: 6, color: foreground),
+                              ),
+                          ],
+                        ),
+                      )),
             )),
         Expanded(
           child: Container(
@@ -313,21 +314,22 @@ class _PeerCardState extends State<_PeerCard>
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Expanded(
-                  child: PeerBackdrop(
-                    seed: '${peer.id}${peer.platform}',
-                    child: Center(
+                  child: _buildBackdrop(
+                    peer,
+                    (foreground) => Center(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          getPlatformImage(peer.platform, size: 40),
+                          _buildPlatformIcon(peer, 40, foreground),
                           if (_showNote(peer))
                             Tooltip(
                               message: peer.note,
                               waitDuration: const Duration(seconds: 1),
                               child: Text(
                                 peer.note,
-                                style: const TextStyle(
-                                    color: Colors.white70, fontSize: 10),
+                                style: TextStyle(
+                                    color: foreground.withOpacity(0.7),
+                                    fontSize: 10),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -411,7 +413,9 @@ class _PeerCardState extends State<_PeerCard>
           Positioned(
             top: 4,
             left: 12,
-            child: Icon(Icons.key, size: 12, color: Colors.white),
+            child: Obx(() => Icon(Icons.key,
+                size: 12,
+                color: PeerBackdrop.foregroundOf(peerCardColor(peer.id)))),
           ),
         if (colors.isNotEmpty)
           Positioned(
@@ -424,6 +428,21 @@ class _PeerCardState extends State<_PeerCard>
       ]),
     );
   }
+
+  Widget _buildBackdrop(Peer peer, Widget Function(Color foreground) builder) {
+    return Obx(() {
+      final color = peerCardColor(peer.id);
+      return PeerBackdrop(
+          seed: '${peer.id}${peer.platform}',
+          color: color,
+          child: builder(PeerBackdrop.foregroundOf(color)));
+    });
+  }
+
+  Widget _buildPlatformIcon(Peer peer, double size, Color foreground) =>
+      ColorFiltered(
+          colorFilter: ColorFilter.mode(foreground, BlendMode.srcIn),
+          child: getPlatformImage(peer.platform, size: size));
 
   Widget _buildConnectButton(BuildContext context, Peer peer) {
     return SizedBox(
@@ -927,6 +946,19 @@ abstract class BasePeerCard extends StatelessWidget {
   }
 
   @protected
+  MenuEntryBase<String> _changeColorAction(String id) {
+    return MenuEntryButton<String>(
+      childBuilder: (TextStyle? style) => Text(
+        translate('Change Color'),
+        style: style,
+      ),
+      proc: () => peerCardColorDialog(id),
+      padding: menuPadding,
+      dismissOnClicked: true,
+    );
+  }
+
+  @protected
   MenuEntryBase<String> _removeAction(String id) {
     return MenuEntryButton<String>(
       childBuilder: (TextStyle? style) => Row(
@@ -1115,6 +1147,7 @@ class RecentPeerCard extends BasePeerCard {
 
     final menuItems = await _buildConnectionMenuItems(context);
     menuItems.add(MenuEntryDivider());
+    menuItems.add(_changeColorAction(peer.id));
     if (isWindows) {
       menuItems.add(_createShortCutAction(peer.id));
     }
@@ -1158,6 +1191,7 @@ class FavoritePeerCard extends BasePeerCard {
       BuildContext context) async {
     final menuItems = await _buildConnectionMenuItems(context);
     menuItems.add(MenuEntryDivider());
+    menuItems.add(_changeColorAction(peer.id));
     if (isWindows) {
       menuItems.add(_createShortCutAction(peer.id));
     }
@@ -1201,6 +1235,7 @@ class DiscoveredPeerCard extends BasePeerCard {
     final menuItems = await _buildConnectionMenuItems(context);
     menuItems.add(MenuEntryDivider());
     menuItems.add(_wolAction(peer.id));
+    menuItems.add(_changeColorAction(peer.id));
     if (isWindows) {
       menuItems.add(_createShortCutAction(peer.id));
     }
@@ -1238,6 +1273,7 @@ class AddressBookPeerCard extends BasePeerCard {
       BuildContext context) async {
     final menuItems = await _buildConnectionMenuItems(context);
     menuItems.add(MenuEntryDivider());
+    menuItems.add(_changeColorAction(peer.id));
     if (isWindows) {
       menuItems.add(_createShortCutAction(peer.id));
     }
@@ -1374,9 +1410,8 @@ class MyGroupPeerCard extends BasePeerCard {
   Future<List<MenuEntryBase<String>>> _buildMenuItems(
       BuildContext context) async {
     final menuItems = await _buildConnectionMenuItems(context);
-    if (isWindows || gFFI.userModel.userName.isNotEmpty) {
-      menuItems.add(MenuEntryDivider());
-    }
+    menuItems.add(MenuEntryDivider());
+    menuItems.add(_changeColorAction(peer.id));
     if (isWindows) {
       menuItems.add(_createShortCutAction(peer.id));
     }
@@ -1394,6 +1429,151 @@ class MyGroupPeerCard extends BasePeerCard {
   @protected
   @override
   void _update() => gFFI.groupModel.pull();
+}
+
+final _peerCardColorRevision = 0.obs;
+
+/// The color the user picked for a peer's card, null for the default gray.
+/// It is kept on this device only.
+Color? peerCardColor(String id) {
+  _peerCardColorRevision.value;
+  final value = int.tryParse(
+      bind.getLocalFlutterOption(k: '$kOptionPeerCardColorPrefix$id'),
+      radix: 16);
+  return value == null ? null : Color(0xFF000000 | value);
+}
+
+String _peerCardColorCode(Color color) =>
+    (color.value & 0xFFFFFF).toRadixString(16).padLeft(6, '0');
+
+Future<void> setPeerCardColor(String id, Color? color) async {
+  await bind.setLocalFlutterOption(
+      k: '$kOptionPeerCardColorPrefix$id',
+      v: color == null ? '' : _peerCardColorCode(color));
+  _peerCardColorRevision.value++;
+}
+
+const _peerCardColorChoices = [
+  Color(0xFFA3261B),
+  Color(0xFFC2570C),
+  Color(0xFFB7860B),
+  Color(0xFF3F7D3A),
+  Color(0xFF0F766E),
+  Color(0xFF1D6FA5),
+  Color(0xFF3548A8),
+  Color(0xFF6D3FA0),
+  Color(0xFFA83279),
+];
+
+void peerCardColorDialog(String id) {
+  gFFI.dialogManager.show((setState, close, context) {
+    final current = peerCardColor(id);
+    final isCustom =
+        current != null && !_peerCardColorChoices.contains(current);
+
+    Widget swatch(
+        {required String label,
+        required bool selected,
+        required VoidCallback onTap,
+        Color? color,
+        IconData? icon}) {
+      final foreground = color == null
+          ? Theme.of(context).colorScheme.primary
+          : PeerBackdrop.foregroundOf(color);
+      return Semantics(
+        button: true,
+        selected: selected,
+        label: label,
+        child: Tooltip(
+          message: label,
+          excludeFromSemantics: true,
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: onTap,
+            child: Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: color ?? MyTheme.color(context).highlight,
+                shape: BoxShape.circle,
+                border: selected
+                    ? Border.all(
+                        color: Theme.of(context).colorScheme.primary, width: 3)
+                    : null,
+              ),
+              child: selected || icon != null
+                  ? Icon(selected ? Icons.check : icon,
+                      size: 20, color: foreground)
+                  : null,
+            ),
+          ),
+        ),
+      );
+    }
+
+    pick(Color? color) async {
+      await setPeerCardColor(id, color);
+      close();
+    }
+
+    pickCustom() async {
+      // This dialog sits above every route, so it would cover the picker.
+      close();
+      final oldColor = current ?? MyTheme.accent;
+      final newColor = await showColorPickerDialog(
+        context,
+        oldColor,
+        pickersEnabled: {
+          ColorPickerType.accent: false,
+          ColorPickerType.wheel: true,
+        },
+        pickerTypeLabels: {
+          ColorPickerType.primary: translate("Primary Color"),
+          ColorPickerType.wheel: translate("HSV Color"),
+        },
+        actionButtons: ColorPickerActionButtons(
+            dialogOkButtonLabel: translate("OK"),
+            dialogCancelButtonLabel: translate("Cancel")),
+        showColorCode: true,
+      );
+      if (newColor != oldColor) await setPeerCardColor(id, newColor);
+    }
+
+    return CustomAlertDialog(
+      title: Text(translate('Change Color')),
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 324),
+        child: Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: [
+            swatch(
+                label: translate('Default'),
+                selected: current == null,
+                icon: Icons.format_color_reset_outlined,
+                onTap: () => pick(null)),
+            for (final color in _peerCardColorChoices)
+              swatch(
+                  label:
+                      '#${_peerCardColorCode(color).toUpperCase()}',
+                  selected: current == color,
+                  color: color,
+                  onTap: () => pick(color)),
+            swatch(
+                label: translate('HSV Color'),
+                selected: isCustom,
+                color: isCustom ? current : null,
+                icon: Icons.colorize,
+                onTap: pickCustom),
+          ],
+        ),
+      ),
+      actions: [
+        dialogButton("Cancel", onPressed: close, isOutline: true),
+      ],
+      onCancel: close,
+    );
+  });
 }
 
 void _rdpDialog(String id) async {
