@@ -7,6 +7,7 @@ import '../../common.dart';
 import '../../common/widgets/chat_page.dart';
 import '../../models/platform_model.dart';
 import '../../models/state_model.dart';
+import '../widgets/liquid_glass.dart';
 import 'connection_page.dart';
 
 abstract class PageShape extends Widget {
@@ -49,7 +50,7 @@ class HomePageState extends State<HomePage> {
     _pages.clear();
     if (!bind.isIncomingOnly()) {
       _pages.add(ConnectionPage(
-        appBarActions: [],
+        appBarActions: isIOS && !bind.isDisableSettings() ? [ScanButton()] : [],
       ));
     }
     if (isAndroid && !bind.isOutgoingOnly()) {
@@ -59,8 +60,25 @@ class HomePageState extends State<HomePage> {
     _pages.add(SettingsPage());
   }
 
+  void _selectPage(int index) => setState(() {
+        // close chat overlay when go chat page
+        if (_selectedIndex != index) {
+          _selectedIndex = index;
+          if (isChatPageCurrentTab) {
+            gFFI.chatModel.hideChatIconOverlay();
+            gFFI.chatModel.hideChatWindowOverlay();
+            gFFI.chatModel
+                .mobileClearClientUnread(gFFI.chatModel.currentKey.connId);
+          }
+        }
+      });
+
   @override
   Widget build(BuildContext context) {
+    final items = _pages
+        .map((page) =>
+            BottomNavigationBarItem(icon: page.icon, label: page.title))
+        .toList();
     return WillPopScope(
         onWillPop: () async {
           if (_selectedIndex != 0) {
@@ -74,34 +92,45 @@ class HomePageState extends State<HomePage> {
         },
         child: Scaffold(
           // backgroundColor: MyTheme.grayBg,
-          appBar: AppBar(
-            centerTitle: true,
-            title: appTitle(),
-            actions: _pages.elementAt(_selectedIndex).appBarActions,
-          ),
-          bottomNavigationBar: BottomNavigationBar(
-            key: navigationBarKey,
-            items: _pages
-                .map((page) =>
-                    BottomNavigationBarItem(icon: page.icon, label: page.title))
-                .toList(),
-            currentIndex: _selectedIndex,
-            type: BottomNavigationBarType.fixed,
-            selectedItemColor: Theme.of(context).colorScheme.primary,
-            unselectedItemColor: MyTheme.darkGray,
-            onTap: (index) => setState(() {
-              // close chat overlay when go chat page
-              if (_selectedIndex != index) {
-                _selectedIndex = index;
-                if (isChatPageCurrentTab) {
-                  gFFI.chatModel.hideChatIconOverlay();
-                  gFFI.chatModel.hideChatWindowOverlay();
-                  gFFI.chatModel.mobileClearClientUnread(
-                      gFFI.chatModel.currentKey.connId);
-                }
-              }
-            }),
-          ),
+          extendBody: supportsLiquidGlass,
+          appBar: supportsLiquidGlass
+              ? AppBar(
+                  centerTitle: false,
+                  toolbarHeight: 64,
+                  backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+                  foregroundColor: Theme.of(context).colorScheme.primary,
+                  title: LiquidGlass(
+                      child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 18, vertical: 10),
+                          child: appTitle())),
+                  actions: [
+                    for (final action
+                        in _pages.elementAt(_selectedIndex).appBarActions)
+                      Center(child: LiquidGlass(child: action))
+                          .marginOnly(right: 16)
+                  ],
+                )
+              : AppBar(
+                  centerTitle: true,
+                  title: appTitle(),
+                  actions: _pages.elementAt(_selectedIndex).appBarActions,
+                ),
+          bottomNavigationBar: supportsLiquidGlass
+              ? LiquidGlassNavigationBar(
+                  items: items,
+                  currentIndex: _selectedIndex,
+                  onTap: _selectPage,
+                )
+              : BottomNavigationBar(
+                  key: navigationBarKey,
+                  items: items,
+                  currentIndex: _selectedIndex,
+                  type: BottomNavigationBarType.fixed,
+                  selectedItemColor: Theme.of(context).colorScheme.primary,
+                  unselectedItemColor: MyTheme.darkGray,
+                  onTap: _selectPage,
+                ),
           body: _pages.elementAt(_selectedIndex),
         ));
   }
