@@ -1,0 +1,20 @@
+name: JX Desk build
+
+# Builds every platform JX Desk supports. The packages are artifacts of the run.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: jx-build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  # flutter-build.yml declares it on jobs that only run upstream.
+  contents: write
+
+jobs:
+  build:
+    uses: ./.github/workflows/flutter-build.yml
+    secrets: inherit
+    with:
+      upload-artifact: true
