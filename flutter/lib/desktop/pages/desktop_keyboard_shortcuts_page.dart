@@ -38,7 +38,7 @@ class _DesktopKeyboardShortcutsPageState
   @override
   Widget build(BuildContext context) {
     final foregroundColor =
-        AppBarTheme.of(context).titleTextStyle?.color ?? Colors.white;
+        AppBarTheme.of(context).foregroundColor ?? Colors.white;
     return Scaffold(
       appBar: AppBar(
         title: Text(translate('Keyboard shortcuts')),

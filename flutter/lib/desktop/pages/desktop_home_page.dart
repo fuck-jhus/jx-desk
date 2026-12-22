@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/common/widgets/animated_rotation_widget.dart';
+import 'package:flutter_hbb/common/widgets/brand.dart';
 import 'package:flutter_hbb/common/widgets/custom_password.dart';
 import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/desktop/pages/connection_page.dart';
@@ -86,8 +87,8 @@ class _DesktopHomePageState extends State<DesktopHomePage>
           child: loadPowered(context),
         ),
       Align(
-        alignment: Alignment.center,
-        child: loadLogo(),
+        alignment: Alignment.centerLeft,
+        child: loadLogo().marginOnly(left: 8, top: 8),
       ),
       buildTip(context),
       if (!isOutgoingOnly) buildIDBoard(context),
@@ -129,7 +130,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     return ChangeNotifierProvider.value(
       value: gFFI.serverModel,
       child: Container(
-        width: isIncomingOnly ? 280.0 : 200.0,
+        width: isIncomingOnly ? 280.0 : 232.0,
         color: Theme.of(context).colorScheme.background,
         child: Stack(
           children: [
@@ -142,7 +143,10 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                     children: children,
                   ),
                 ),
-                Expanded(child: Container())
+                Expanded(
+                    child: isIncomingOnly || isOutgoingOnly
+                        ? Container()
+                        : _buildLeftPaneFooter(context))
               ],
             ),
             if (isOutgoingOnly)
@@ -178,6 +182,35 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     );
   }
 
+  Widget _buildLeftPaneFooter(BuildContext context) {
+    return LayoutBuilder(
+        builder: (context, constraints) => Column(
+              children: [
+                Expanded(
+                    child: constraints.maxHeight < 200
+                        ? const SizedBox.shrink()
+                        : Center(
+                            child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                    maxWidth: 200, maxHeight: 200),
+                                child: const SizedBox.expand(
+                                    child: NetworkGlobe())),
+                          ).paddingSymmetric(horizontal: 12)),
+                if (constraints.maxHeight >= 56)
+                  SizedBox(
+                    width: double.infinity,
+                    height: 36,
+                    child: OutlinedButton.icon(
+                      onPressed: DesktopTabPage.onAddSetting,
+                      icon: const Icon(Icons.tune, size: 18),
+                      label: Text(translate('Settings'),
+                          overflow: TextOverflow.ellipsis),
+                    ),
+                  ).marginOnly(left: 20, right: 20, bottom: 14),
+              ],
+            ));
+  }
+
   buildRightPane(BuildContext context) {
     return Container(
       color: Theme.of(context).scaffoldBackgroundColor,
@@ -194,13 +227,9 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         crossAxisAlignment: CrossAxisAlignment.baseline,
         textBaseline: TextBaseline.alphabetic,
         children: [
-          Container(
-            width: 2,
-            decoration: const BoxDecoration(color: MyTheme.accent),
-          ).marginOnly(top: 5),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.only(left: 7),
+              padding: EdgeInsets.zero,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -220,7 +249,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                                   ?.color
                                   ?.withOpacity(0.5)),
                         ).marginOnly(top: 5),
-                        buildPopupMenu(context)
+                        _buildCopyIdButton(context, model)
                       ],
                     ),
                   ),
@@ -235,11 +264,13 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                         controller: model.serverId,
                         readOnly: true,
                         decoration: InputDecoration(
+                          filled: false,
                           border: InputBorder.none,
                           contentPadding: EdgeInsets.only(top: 10, bottom: 10),
                         ),
                         style: TextStyle(
-                          fontSize: 22,
+                          fontSize: 24,
+                          fontWeight: FontWeight.w600,
                         ),
                       ).workaroundFreezeLinuxMint(),
                     ),
@@ -253,28 +284,22 @@ class _DesktopHomePageState extends State<DesktopHomePage>
     );
   }
 
-  Widget buildPopupMenu(BuildContext context) {
+  Widget _buildCopyIdButton(BuildContext context, ServerModel model) {
     final textColor = Theme.of(context).textTheme.titleLarge?.color;
-    RxBool hover = false.obs;
     return InkWell(
-      onTap: DesktopTabPage.onAddSetting,
+      customBorder: const CircleBorder(),
+      onTap: () {
+        Clipboard.setData(ClipboardData(text: model.serverId.text));
+        showToast(translate("Copied"));
+      },
       child: Tooltip(
-        message: translate('Settings'),
-        child: Obx(
-          () => CircleAvatar(
-            radius: 15,
-            backgroundColor: hover.value
-                ? Theme.of(context).scaffoldBackgroundColor
-                : Theme.of(context).colorScheme.background,
-            child: Icon(
-              Icons.more_vert_outlined,
-              size: 20,
-              color: hover.value ? textColor : textColor?.withOpacity(0.5),
-            ),
-          ),
+        message: translate('Copy'),
+        child: CircleAvatar(
+          radius: 15,
+          backgroundColor: MyTheme.color(context).highlight,
+          child: Icon(Icons.copy_outlined, size: 16, color: textColor),
         ),
       ),
-      onHover: (value) => hover.value = value,
     );
   }
 
@@ -300,14 +325,9 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         crossAxisAlignment: CrossAxisAlignment.baseline,
         textBaseline: TextBaseline.alphabetic,
         children: [
-          Container(
-            width: 2,
-            height: 52,
-            decoration: BoxDecoration(color: MyTheme.accent),
-          ),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.only(left: 7),
+              padding: EdgeInsets.zero,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -332,11 +352,13 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                             controller: model.serverPasswd,
                             readOnly: true,
                             decoration: InputDecoration(
+                              filled: false,
                               border: InputBorder.none,
                               contentPadding:
                                   EdgeInsets.only(top: 14, bottom: 10),
                             ),
-                            style: TextStyle(fontSize: 15),
+                            style: TextStyle(
+                                fontSize: 17, fontWeight: FontWeight.w600),
                           ).workaroundFreezeLinuxMint(),
                         ),
                       ),
@@ -351,7 +373,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                                   Icons.refresh,
                                   color: refreshHover.value
                                       ? textColor
-                                      : Color(0xFFDDDDDD),
+                                      : MyTheme.accent,
                                   size: 22,
                                 ))),
                           ),
@@ -366,7 +388,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                                 Icons.edit,
                                 color: editHover.value
                                     ? textColor
-                                    : Color(0xFFDDDDDD),
+                                    : MyTheme.accent,
                                 size: 22,
                               ).marginOnly(right: 8, top: 4),
                             ),
@@ -402,7 +424,10 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                   alignment: Alignment.centerLeft,
                   child: Text(
                     translate("Your Desktop"),
-                    style: Theme.of(context).textTheme.titleLarge,
+                    style: Theme.of(context)
+                        .textTheme
+                        .titleLarge
+                        ?.copyWith(fontWeight: FontWeight.w600),
                   ),
                 ),
             ],
@@ -629,8 +654,8 @@ class _DesktopHomePageState extends State<DesktopHomePage>
                 begin: Alignment.centerLeft,
                 end: Alignment.centerRight,
                 colors: [
-                  Color.fromARGB(255, 226, 66, 188),
-                  Color.fromARGB(255, 244, 114, 124),
+                  MyTheme.ink,
+                  Color(0xFF343943),
                 ],
               )),
               padding: EdgeInsets.all(20),

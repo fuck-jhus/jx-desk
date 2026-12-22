@@ -159,6 +159,15 @@ flutter:
     - assets/
 
   fonts:
+    - family: Geist
+      fonts:
+        - asset: assets/geist_regular.ttf
+        - asset: assets/geist_medium.ttf
+          weight: 500
+        - asset: assets/geist_semibold.ttf
+          weight: 600
+        - asset: assets/geist_bold.ttf
+          weight: 700
     - family: GestureIcons
       fonts:
         - asset: assets/gestures.ttf
