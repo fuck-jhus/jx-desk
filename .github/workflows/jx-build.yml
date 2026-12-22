@@ -4,10 +4,6 @@ name: JX Desk build
 on:
   workflow_dispatch:
 
-concurrency:
-  group: jx-build-${{ github.ref }}
-  cancel-in-progress: true
-
 permissions:
   # flutter-build.yml declares it on jobs that only run upstream.
   contents: write
