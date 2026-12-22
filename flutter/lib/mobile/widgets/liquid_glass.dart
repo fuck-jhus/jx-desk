@@ -18,7 +18,7 @@ final bool supportsLiquidGlass = isIOS &&
 
 /// Puts the native iOS glass behind [child]. The view is implemented in
 /// ios/Runner/LiquidGlass.swift. Only use it when [supportsLiquidGlass].
-class LiquidGlass extends StatelessWidget {
+class LiquidGlass extends StatefulWidget {
   const LiquidGlass({Key? key, this.radius, this.tint, required this.child})
       : super(key: key);
 
@@ -28,13 +28,30 @@ class LiquidGlass extends StatelessWidget {
   final Widget child;
 
   @override
+  State<LiquidGlass> createState() => _LiquidGlassState();
+}
+
+class _LiquidGlassState extends State<LiquidGlass> {
+  bool _created = false;
+
+  @override
   Widget build(BuildContext context) {
     final params = {
       'dark': Theme.of(context).brightness == Brightness.dark,
-      'radius': radius,
-      'tint': tint?.value,
+      'radius': widget.radius,
+      'tint': widget.tint?.value,
     };
     return Stack(children: [
+      // The native view arrives some frames later. Keeps the child readable.
+      if (!_created)
+        Positioned.fill(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: widget.tint ?? Theme.of(context).cardColor,
+              borderRadius: BorderRadius.circular(widget.radius ?? 999),
+            ),
+          ),
+        ),
       Positioned.fill(
         child: ExcludeSemantics(
           child: UiKitView(
@@ -44,10 +61,13 @@ class LiquidGlass extends StatelessWidget {
             creationParams: params,
             creationParamsCodec: const StandardMessageCodec(),
             hitTestBehavior: PlatformViewHitTestBehavior.transparent,
+            onPlatformViewCreated: (_) {
+              if (mounted) setState(() => _created = true);
+            },
           ),
         ),
       ),
-      child,
+      widget.child,
     ]);
   }
 }
