@@ -289,6 +289,10 @@ const String kKeyReverseMouseWheel = "reverse_mouse_wheel";
 const String kMsgboxTextWaitingForImage = 'Connected, waiting for image...';
 
 // the executable name of the portable version
+const String kWebsite = "https://jxnexus.net/";
+// AGPL: the app has to offer its source code.
+const String kSourceCode = "https://github.com/fuck-jhus/jx-desk";
+
 const String kEnvPortableExecutable = "RUSTDESK_APPNAME";
 
 const Color kColorWarn = Color.fromARGB(255, 245, 133, 59);

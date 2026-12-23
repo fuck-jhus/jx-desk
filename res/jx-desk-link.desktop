@@ -1,0 +1,11 @@
+[Desktop Entry]
+Name=JX-Desk
+NoDisplay=true
+MimeType=x-scheme-handler/jx-desk;
+TryExec=jx-desk
+Exec=jx-desk %u
+Icon=jx-desk
+Terminal=false
+Type=Application
+StartupNotify=false
+StartupWMClass=jx-desk
