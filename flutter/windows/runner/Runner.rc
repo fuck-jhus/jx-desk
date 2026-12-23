@@ -89,11 +89,11 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "JX Nexus" "\0"
+            VALUE "CompanyName", "JX NEXUS" "\0"
             VALUE "FileDescription", "JX-Desk" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "JX-Desk" "\0"
-            VALUE "LegalCopyright", "Copyright © 2026 Purslane Tech Pte. Ltd. and JX Nexus. All rights reserved." "\0"
+            VALUE "LegalCopyright", "Copyright © 2026 JX NEXUS. Based on RustDesk, copyright © Purslane Tech Pte. Ltd. All rights reserved." "\0"
             VALUE "OriginalFilename", "JX-Desk.exe" "\0"
             VALUE "ProductName", "JX-Desk" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"

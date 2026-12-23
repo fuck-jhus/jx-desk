@@ -2529,6 +2529,11 @@ const API_SERVER: &str = "https://jxnexus.net";
 pub fn load_custom_client() {
     *config::APP_NAME.write().unwrap() = APP_NAME.to_owned();
     *config::PROD_RENDEZVOUS_SERVER.write().unwrap() = RENDEZVOUS_SERVER.to_owned();
+    // jxnexus.net has no account server, so signing in could only fail.
+    config::HARD_SETTINGS
+        .write()
+        .unwrap()
+        .insert("disable-account".to_owned(), "Y".to_owned());
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
         read_custom_client(data.trim());

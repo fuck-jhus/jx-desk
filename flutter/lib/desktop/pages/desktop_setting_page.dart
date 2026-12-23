@@ -2680,7 +2680,16 @@ class _AboutState extends State<_About> {
                   ).marginSymmetric(vertical: 4.0)),
               Align(
                   alignment: Alignment.centerLeft,
-                  child: loadPowered(context).marginOnly(bottom: 4.0)),
+                  child: loadPowered(context)),
+              // Upstream copyright notice, which the AGPL requires us to keep.
+              SelectionArea(
+                  child: Text(
+                'RustDesk: Copyright © Purslane Tech Pte. Ltd.',
+                style: Theme.of(context)
+                    .textTheme
+                    .bodySmall
+                    ?.copyWith(fontSize: 11),
+              ).marginOnly(top: 2.0, bottom: 4.0)),
               Container(
                 decoration: const BoxDecoration(color: MyTheme.ink),
                 padding:
@@ -2693,7 +2702,7 @@ class _AboutState extends State<_About> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Copyright © ${DateTime.now().toString().substring(0, 4)} JX Nexus, Purslane Tech Pte. Ltd.\n$license',
+                            'Copyright © ${DateTime.now().toString().substring(0, 4)} JX NEXUS\n$license',
                             style: const TextStyle(color: Colors.white),
                           ),
                           Text(

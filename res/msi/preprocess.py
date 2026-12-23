@@ -93,7 +93,7 @@ def make_parser():
         "-m",
         "--manufacturer",
         type=str,
-        default="JX Nexus",
+        default="JX NEXUS",
         help="The app manufacturer.",
     )
     return parser
