@@ -1186,6 +1186,10 @@ fn process_software_update_check_response(bytes: Bytes) -> ResultType<()> {
 // Because the url is always `https://api.rustdesk.com/version/latest`.
 #[tokio::main(flavor = "current_thread")]
 pub async fn do_check_software_update() -> hbb_common::ResultType<()> {
+    // The releases found there are RustDesk's.
+    if is_custom_client() {
+        return Ok(());
+    }
     let (request, url) =
         hbb_common::version_check_request(hbb_common::VER_TYPE_RUSTDESK_CLIENT.to_string());
     let proxy_conf = Config::get_socks();
@@ -1304,7 +1308,7 @@ fn get_api_server_(api: String, custom: String) -> String {
         return api.to_owned();
     }
     let s0 = get_custom_rendezvous_server(custom);
-    if !s0.is_empty() {
+    if !s0.is_empty() && s0 != RENDEZVOUS_SERVER {
         let s = crate::increase_port(&s0, -2);
         if s == s0 {
             let s = if hbb_common::is_ipv6_str(&s) && !s.starts_with('[') {
@@ -1317,7 +1321,7 @@ fn get_api_server_(api: String, custom: String) -> String {
             return format!("http://{}", s);
         }
     }
-    "https://admin.rustdesk.com".to_owned()
+    API_SERVER.to_owned()
 }
 
 #[inline]
@@ -1330,7 +1334,8 @@ pub fn is_public(url: &str) -> bool {
         return false;
     };
     let host = host.strip_suffix('.').unwrap_or(host);
-    host == "rustdesk.com" || host.ends_with(".rustdesk.com")
+    // Our API address has no API yet, so it gets no heartbeats or audits either.
+    host == "rustdesk.com" || host.ends_with(".rustdesk.com") || url == API_SERVER
 }
 
 pub fn get_tcp_punch_enabled() -> bool {
@@ -2181,7 +2186,7 @@ pub async fn get_key(sync: bool) -> String {
         options.remove("key").unwrap_or_default()
     };
     if key.is_empty() {
-        key = config::RS_PUB_KEY.to_owned();
+        key = SERVER_PUB_KEY.to_owned();
     }
     key
 }
@@ -2515,7 +2520,20 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
     ThrottledInterval::new(i)
 }
 
+// Set in code, so that no signed custom.txt is needed.
+const APP_NAME: &str = "JX-Desk";
+const RENDEZVOUS_SERVER: &str = "jxnexus.net";
+const SERVER_PUB_KEY: &str = "O94+BuII4M0NpDjxKOrUKX5Jrs08Pr74zh1nUORPBiY=";
+const API_SERVER: &str = "https://jxnexus.net";
+
 pub fn load_custom_client() {
+    *config::APP_NAME.write().unwrap() = APP_NAME.to_owned();
+    *config::PROD_RENDEZVOUS_SERVER.write().unwrap() = RENDEZVOUS_SERVER.to_owned();
+    // jxnexus.net has no account server, so signing in could only fail.
+    config::HARD_SETTINGS
+        .write()
+        .unwrap()
+        .insert("disable-account".to_owned(), "Y".to_owned());
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
         read_custom_client(data.trim());
@@ -3278,6 +3296,8 @@ mod tests {
         assert!(is_public("rustdesk.com/"));
         assert!(is_public("rustdesk.com:21117"));
         assert!(is_public("api.rustdesk.com:21117"));
+        assert!(is_public(API_SERVER));
+        assert!(!is_public("jxnexus.net:21116"));
         assert!(!is_public("hello-rustdesk.com"));
         assert!(!is_public("api.rustdesk.com.evil.test"));
         assert!(!is_public("https://rustdesk.com@evil.test"));
